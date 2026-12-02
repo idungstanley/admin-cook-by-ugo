@@ -57,7 +57,15 @@ const settingsSchema = z.object({
   freeDeliveryThreshold: z.number().min(0, 'Cannot be negative').or(z.nan()),
   prepMinutes: z.number('Enter minutes').int().min(5, 'At least 5 minutes'),
   deliveryMinutes: z.number('Enter minutes').int().min(5, 'At least 5 minutes'),
+  orderAlertPhones: z.string().trim(),
 })
+
+/** Up to three numbers in one box, split by commas or new lines. */
+const splitPhones = (value: string) =>
+  value
+    .split(/[,\n]/)
+    .map((phone) => phone.trim())
+    .filter(Boolean)
 
 type SettingsValues = z.infer<typeof settingsSchema>
 
@@ -77,6 +85,7 @@ const toFormValues = (settings: ShopSettings): SettingsValues => ({
       : penceToPounds(settings.freeDeliveryThreshold),
   prepMinutes: settings.prepMinutes,
   deliveryMinutes: settings.deliveryMinutes,
+  orderAlertPhones: (settings.orderAlertPhones ?? []).join(', '),
 })
 
 const SettingsForm = ({ settings }: { settings: ShopSettings }) => {
@@ -113,6 +122,7 @@ const SettingsForm = ({ settings }: { settings: ShopSettings }) => {
       freeDeliveryThreshold: Number.isNaN(values.freeDeliveryThreshold)
         ? null
         : poundsToPence(values.freeDeliveryThreshold),
+      orderAlertPhones: splitPhones(values.orderAlertPhones),
     })
 
   return (
@@ -233,6 +243,22 @@ const SettingsForm = ({ settings }: { settings: ShopSettings }) => {
               {...register('deliveryMinutes', { valueAsNumber: true })}
             />
           </div>
+        </CardSection>
+
+        <CardSection
+          title="New order texts"
+          description="Each new order is texted to these phones, with a link to open it."
+        >
+          <TextField
+            label="Text new orders to"
+            placeholder="07400 123456, 07400 654321"
+            hint="Up to 3 numbers, separated by commas. Leave empty for no texts."
+            inputMode="tel"
+            error={errors.orderAlertPhones?.message}
+            {...register('orderAlertPhones', {
+              validate: (value) => splitPhones(value).length <= 3 || 'Up to 3 numbers',
+            })}
+          />
         </CardSection>
       </div>
 

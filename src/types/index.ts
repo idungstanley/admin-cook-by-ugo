@@ -201,6 +201,8 @@ export interface ShopSettings {
   deliveryRadii: DeliveryRadius[]
   /** Null when there is no free delivery over an amount. */
   freeDeliveryThreshold: Pence | null
+  /** Staff phones that get a text for every new order. */
+  orderAlertPhones?: string[]
   prepMinutes: number
   deliveryMinutes: number
 }
