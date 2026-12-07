@@ -16,6 +16,7 @@ import { PageHeader } from '@/components/ui/PageHeader'
 import { PageSkeleton } from '@/components/ui/Skeleton'
 import { ErrorMessage } from '@/components/ui/StatusMessage'
 import { BOARD_COLUMNS, NEXT_STATUS } from '@/constants/orders'
+import { useWakeLock } from '@/hooks/useWakeLock'
 import { cn } from '@/lib/cn'
 import { useActiveOrders } from '@/services/orders/orders.queries'
 import type { Order } from '@/types'
@@ -90,6 +91,7 @@ const DropColumn = ({ column, count, canDrop, dragging, children }: DropColumnPr
 
 export const OrdersBoardPage = () => {
   const { data: orders, isPending, isError, refetch } = useActiveOrders()
+  useWakeLock()
   const [dragged, setDragged] = useState<Order | null>(null)
   const [dropped, setDropped] = useState<Order | null>(null)
 
@@ -119,7 +121,7 @@ export const OrdersBoardPage = () => {
     <>
       <PageHeader
         title="Live orders"
-        description="Drag a ticket to the next column, or tap its button, to move it on. Customers are updated at each step."
+        description="Drag a ticket to the next column, or tap its button, to move it on. Customers are updated at each step. The screen stays on while this page is open."
       />
 
       <DndContext

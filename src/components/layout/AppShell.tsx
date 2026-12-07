@@ -1,5 +1,6 @@
 import { Outlet } from '@tanstack/react-router'
 import { Drawer } from '@/components/ui/Overlay'
+import { NewOrderBanner } from '@/features/alerts/NewOrderBanner'
 import { useNewOrderAlert } from '@/hooks/useNewOrderAlert'
 import { useOrderEvents } from '@/hooks/useOrderEvents'
 import { usePermission } from '@/hooks/usePermission'
@@ -7,10 +8,10 @@ import { useUiStore } from '@/stores/ui.store'
 import { SidebarNav } from './SidebarNav'
 import { Topbar } from './Topbar'
 
-/** Renders nothing. It keeps the alert running on every page for staff who see orders. */
+/** Keeps the alarm running on every page for staff who see orders, with its banner. */
 const OrderAlerts = () => {
   useNewOrderAlert()
-  return null
+  return <NewOrderBanner />
 }
 
 const OrderEvents = () => {

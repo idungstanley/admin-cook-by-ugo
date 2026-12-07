@@ -10,6 +10,8 @@ import { createRoot } from 'react-dom/client'
 import { queryClient } from '@/lib/queryClient'
 import { authApi } from '@/services/auth/auth.api'
 import { useAuthStore } from '@/stores/auth.store'
+import { registerServiceWorker } from '@/features/alerts/pushAlerts'
+import { unlockAudioOnFirstTap } from '@/lib/chime'
 import { routeTree } from './routeTree.gen'
 
 const router = createRouter({ routeTree, context: { queryClient }, scrollRestoration: true })
@@ -25,6 +27,10 @@ await authApi
   .me()
   .then(({ user }) => useAuthStore.getState().signIn(user))
   .catch(() => undefined)
+
+// Keeps the notification worker up to date. It only shows anything once alerts are turned on.
+void registerServiceWorker()
+unlockAudioOnFirstTap()
 
 const rootElement = document.getElementById('root')
 if (!rootElement) throw new Error('Root element not found')
